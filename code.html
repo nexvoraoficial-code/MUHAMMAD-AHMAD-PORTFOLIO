@@ -1,0 +1,861 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[Your Name] — YouTube Thumbnail Designer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-paper': '#FFF8F6',
+        'soft-coral-tint': '#FFF1ED',
+        'ink-warm': '#1F1413',
+        'clay-brown': '#4A3D3A',
+        'hairline-warm': '#ECE1DD',
+        'signal-coral': '#FF4426',
+        'spark-yellow': '#FFC72C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'section': '96px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-hero': ['64px', { lineHeight: '68px', letterSpacing: '-2px', fontWeight: '800' }],
+        'display-hero-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '800' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-1px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'hover-lift': '280ms',
+        'card-reveal': '500ms',
+        'hero-float': '6000ms',
+      },
+      transitionDelay: {
+        'hover-lift': '0ms',
+        'card-reveal': '0ms',
+        'hero-float': '0ms',
+      },
+      transitionTimingFunction: {
+        'hover-lift': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'card-reveal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'hero-float': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    html { scroll-behavior: smooth; }
+    [hidden] { display: none !important; }
+
+    @keyframes heroFloatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes heroFloatSlowAlt {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(8px); }
+    }
+    @keyframes skeletonShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .animate-hero-float {
+      animation: heroFloatSlow 6s ease-in-out infinite;
+    }
+    .animate-hero-float-alt {
+      animation: heroFloatSlowAlt 7s ease-in-out infinite;
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #FFF1ED 25%, #ECE1DD 50%, #FFF1ED 75%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.6s ease-in-out infinite;
+    }
+    .reveal-card {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-hero-float,
+      .animate-hero-float-alt,
+      .skeleton-shimmer {
+        animation: none !important;
+      }
+      .reveal-card {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-warm-paper text-ink-warm font-body antialiased selection:bg-spark-yellow selection:text-ink-warm">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-[100dvh]">
+
+    <!-- Top Navigation -->
+    <header id="main-nav" class="sticky top-0 z-40 bg-warm-paper border-b border-transparent transition-colors duration-hover-lift">
+      <div class="max-w-[1200px] mx-auto px-lg md:px-xl h-[72px] flex items-center justify-between gap-md">
+        <a href="#top" class="inline-flex items-center gap-sm min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral rounded-sm">
+          <span class="w-3 h-3 rounded-full bg-signal-coral inline-block" aria-hidden="true"></span>
+          <span class="font-label text-title-md text-ink-warm" data-design-text-token="title-md">[Your Name]</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-xl">
+          <a href="#work" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-clay-brown hover:text-ink-warm transition-colors duration-hover-lift">
+            <span data-design-text-token="label-lg">Work</span>
+          </a>
+          <a href="#craft" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-clay-brown hover:text-ink-warm transition-colors duration-hover-lift">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+          <!-- COMPONENT: button-primary -->
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-full bg-signal-coral text-ink-warm font-label text-label-lg transition-transform duration-hover-lift ease-hover-lift hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral focus-visible:ring-offset-2 active:translate-y-0">
+            <span data-design-text-token="label-lg">DM on Instagram</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Hamburger Button (44px touch target) -->
+        <button id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="md:hidden inline-flex items-center justify-center w-[44px] h-[44px] rounded-full bg-soft-coral-tint border border-hairline-warm text-ink-warm transition-colors duration-hover-lift hover:border-signal-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+          <span class="material-symbols-outlined text-[22px]" id="mobile-menu-icon">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Overlay -->
+      <div id="mobile-nav-drawer" hidden class="md:hidden fixed inset-x-0 top-[72px] z-40 border-t border-b border-hairline-warm bg-warm-paper px-lg py-xl">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-sm">
+          <a href="#work" class="mobile-nav-link flex items-center min-h-[44px] px-md rounded-md font-label text-label-lg text-ink-warm hover:bg-soft-coral-tint">
+            <span data-design-text-token="label-lg">Work</span>
+          </a>
+          <a href="#craft" class="mobile-nav-link flex items-center min-h-[44px] px-md rounded-md font-label text-label-lg text-ink-warm hover:bg-soft-coral-tint">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+          <div class="pt-md">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center gap-sm min-h-[44px] px-lg py-sm rounded-full bg-signal-coral text-ink-warm font-label text-label-lg">
+              <span data-design-text-token="label-lg">DM on Instagram</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Asymmetric Hero Section -->
+      <section id="hero-section" class="max-w-[1200px] mx-auto px-lg md:px-xl pt-2xl pb-3xl md:pt-3xl md:pb-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl lg:gap-xl items-center">
+
+          <!-- Left Headline Block (7 cols) -->
+          <div class="lg:col-span-7 flex flex-col items-start gap-lg min-w-0">
+            <h1 class="font-display text-display-hero-mobile md:text-display-hero text-ink-warm text-balance" data-design-text-token="display-hero">
+              I DESIGN THUMBNAILS THAT GET CLICKED
+            </h1>
+
+            <p class="font-body text-body-lg text-clay-brown max-w-prose text-pretty" data-design-text-token="body-lg">
+              High-contrast YouTube packaging engineered for [metric] CTR and instant mobile feed legibility.
+            </p>
+
+            <!-- Single Primary CTA -->
+            <div class="pt-sm">
+              <!-- COMPONENT: button-primary -->
+              <a href="#work" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-xl py-md rounded-full bg-signal-coral text-ink-warm font-label text-label-lg transition-transform duration-hover-lift ease-hover-lift hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral focus-visible:ring-offset-2 active:translate-y-0">
+                <span data-design-text-token="label-lg">See My Work</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Asymmetric Organic Frame + Staggered Floating Thumbnails (5 cols) -->
+          <div class="lg:col-span-5 relative pt-xl pb-xl">
+            <div class="relative rounded-lg bg-soft-coral-tint border border-hairline-warm p-md md:p-lg">
+              <!-- Main Large Sample Thumbnail -->
+              <div class="aspect-video w-full overflow-hidden rounded-md border border-hairline-warm skeleton-shimmer">
+                <img src="images/image_1.png" alt="Featured YouTube thumbnail featuring a matte black cinema lens and warm studio light" class="w-full h-full object-cover">
+              </div>
+
+              <!-- Staggered Overlapping Thumbnail 1 (Top-Left, slight tilt) -->
+              <div class="hidden sm:block absolute -top-xl left-sm w-40 md:w-48 -rotate-3 animate-hero-float" style="animation-delay: 0ms;">
+                <div class="rounded-md bg-warm-paper border border-hairline-warm p-xs">
+                  <div class="aspect-video w-full overflow-hidden rounded-sm">
+                    <img src="images/image_2.png" alt="Documentary thumbnail sample" class="w-full h-full object-cover">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Staggered Overlapping Thumbnail 2 (Mid-Right, opposite tilt) -->
+              <div class="hidden sm:block absolute -bottom-md -right-sm w-44 md:w-52 rotate-3 animate-hero-float-alt" style="animation-delay: 1400ms;">
+                <div class="rounded-md bg-warm-paper border border-hairline-warm p-xs">
+                  <div class="aspect-video w-full overflow-hidden rounded-sm">
+                    <img src="images/image_3.png" alt="Creator vlog thumbnail sample" class="w-full h-full object-cover">
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Selected Work: Staggered / Masonry Portfolio Grid -->
+      <section id="work" class="max-w-[1200px] mx-auto px-lg md:px-xl py-2xl md:py-section border-t border-hairline-warm">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-lg mb-2xl">
+          <div class="flex flex-col items-start gap-sm">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-ink-warm text-balance" data-design-text-token="headline-lg">
+              MY THUMBNAILS
+            </h2>
+          </div>
+
+          <!-- Horizontally-Scrollable Niche Filter Tag Row -->
+          <div class="w-full lg:w-auto overflow-x-auto pb-xs" role="group" aria-label="Filter thumbnails by niche">
+            <div class="inline-flex items-center gap-sm flex-nowrap">
+              <!-- COMPONENT: chip-filter-active -->
+              <button type="button" data-filter="all" data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="niche-chip shrink-0 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-spark-yellow text-ink-warm font-label text-label-sm border border-spark-yellow transition-colors duration-hover-lift ease-hover-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+                <span data-design-text-token="label-sm">All</span>
+              </button>
+
+              <button type="button" data-filter="cooking" data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="niche-chip shrink-0 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-soft-coral-tint text-clay-brown font-label text-label-sm border border-hairline-warm transition-colors duration-hover-lift ease-hover-lift hover:border-signal-coral hover:text-ink-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+                <span data-design-text-token="label-sm">Cooking</span>
+              </button>
+
+              <button type="button" data-filter="family-vlogging" data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="niche-chip shrink-0 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-soft-coral-tint text-clay-brown font-label text-label-sm border border-hairline-warm transition-colors duration-hover-lift ease-hover-lift hover:border-signal-coral hover:text-ink-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+                <span data-design-text-token="label-sm">Family Vlogging</span>
+              </button>
+
+              <button type="button" data-filter="entertainment-gaming" data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="niche-chip shrink-0 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-soft-coral-tint text-clay-brown font-label text-label-sm border border-hairline-warm transition-colors duration-hover-lift ease-hover-lift hover:border-signal-coral hover:text-ink-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+                <span data-design-text-token="label-sm">Entertainment/Gaming</span>
+              </button>
+
+              <button type="button" data-filter="tech" data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="niche-chip shrink-0 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-soft-coral-tint text-clay-brown font-label text-label-sm border border-hairline-warm transition-colors duration-hover-lift ease-hover-lift hover:border-signal-coral hover:text-ink-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+                <span data-design-text-token="label-sm">Tech</span>
+              </button>
+
+              <button type="button" data-filter="motivational" data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="niche-chip shrink-0 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-soft-coral-tint text-clay-brown font-label text-label-sm border border-hairline-warm transition-colors duration-hover-lift ease-hover-lift hover:border-signal-coral hover:text-ink-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+                <span data-design-text-token="label-sm">Motivational</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staggered Masonry Columns (1 col mobile -> 2 col staggered masonry desktop) -->
+        <div id="portfolio-grid" class="grid grid-cols-1 md:grid-cols-2 gap-xl items-start">
+
+          <!-- Left Masonry Column -->
+          <div class="flex flex-col gap-xl">
+
+            <!-- L1: Entertainment/Gaming -->
+            <article role="button" tabindex="0" data-niche="entertainment-gaming" data-title="$250,000 Challenge" data-niche-label="Entertainment/Gaming" data-metric="[metric] CTR" data-image="../../uploads/man_holding_trophy_on_island_a8c26d8b-0b1fc6.jpg" data-breakdown="High-stakes island challenge framing with trophy focal point and bold scale contrast." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_4.png" alt="$250,000 Challenge thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">$250,000 Challenge</span><span class="font-body font-normal text-clay-brown"> · Entertainment/Gaming</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L2: Cooking -->
+            <article role="button" tabindex="0" data-niche="cooking" data-title="Perfect Biryani Recipe" data-niche-label="Cooking" data-metric="[metric] CTR" data-image="../../uploads/chicken_biryani_recipe_thumbnail-_705a26-be5460.jpg" data-breakdown="Rich saffron rice texture and warm steam highlights composed for instant appetite appeal." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_5.png" alt="Perfect Biryani Recipe thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Perfect Biryani Recipe</span><span class="font-body font-normal text-clay-brown"> · Cooking</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L3: Motivational -->
+            <article role="button" tabindex="0" data-niche="motivational" data-title="Success Costs Everything" data-niche-label="Motivational" data-metric="[metric] CTR" data-image="../../uploads/man_standing_beside_car_195dd5e7-f3de24.jpg" data-breakdown="Moody night rim-lighting and clean silhouette separation built for high-retention mindset essays." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_6.png" alt="Success Costs Everything thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Success Costs Everything</span><span class="font-body font-normal text-clay-brown"> · Motivational</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L4: Family Vlogging -->
+            <article role="button" tabindex="0" data-niche="family-vlogging" data-title="Our Family Is Growing" data-niche-label="Family Vlogging" data-metric="[metric] views" data-image="../../uploads/family_celebrating_baby_gender_r-_b73557-51ce64.jpg" data-breakdown="Warm confetti burst and genuine family emotion cropped tight for mobile browse feeds." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_7.png" alt="Our Family Is Growing thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Our Family Is Growing</span><span class="font-body font-normal text-clay-brown"> · Family Vlogging</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L5: Tech -->
+            <article role="button" tabindex="0" data-niche="tech" data-title="Inside the Server Room" data-niche-label="Tech" data-metric="[metric] CTR" data-image="../../uploads/man_holding_storage_drive_c097b221-c01bb1.jpg" data-breakdown="Focused subject lighting on the storage drive against deep server-rack depth." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_8.png" alt="Inside the Server Room thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Inside the Server Room</span><span class="font-body font-normal text-clay-brown"> · Tech</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L6: Entertainment/Gaming -->
+            <article role="button" tabindex="0" data-niche="entertainment-gaming" data-title="The Great Escape" data-niche-label="Entertainment/Gaming" data-metric="[metric] CTR" data-image="../../uploads/police_chase_muscle_car_escape_cded4fb0-48383b.jpg" data-breakdown="High-speed motion blur and siren contrast engineered to convey instant action." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_9.png" alt="The Great Escape thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">The Great Escape</span><span class="font-body font-normal text-clay-brown"> · Entertainment/Gaming</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L7: Motivational -->
+            <article role="button" tabindex="0" data-niche="motivational" data-title="Make Them Proud" data-niche-label="Motivational" data-metric="[metric] views" data-image="../../uploads/man_handing_house_keys_to_4ecefded-b2a1d3.jpg" data-breakdown="Warm storytelling framing centered on the key handoff and parent reaction." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_10.png" alt="Make Them Proud thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Make Them Proud</span><span class="font-body font-normal text-clay-brown"> · Motivational</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L8: Cooking -->
+            <article role="button" tabindex="0" data-niche="cooking" data-title="Crazy Cheesy Pasta" data-niche-label="Cooking" data-metric="[metric] CTR" data-image="../../uploads/fork_lifting_cheesy_chicken_pasta_e8d424-fe2ef6.jpg" data-breakdown="Macro cheese-pull focal point with warm kitchen highlights for recipe discovery." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_11.png" alt="Crazy Cheesy Pasta thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Crazy Cheesy Pasta</span><span class="font-body font-normal text-clay-brown"> · Cooking</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L9: Entertainment/Gaming -->
+            <article role="button" tabindex="0" data-niche="entertainment-gaming" data-title="Arena Challenge" data-niche-label="Entertainment/Gaming" data-metric="[metric] CTR" data-image="../../uploads/man_standing_in_stadium_arena_0c6bf1ad-86c1f2.jpg" data-breakdown="Wide stadium scale paired with overhead set pieces to signal massive production value." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_12.png" alt="Arena Challenge thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Arena Challenge</span><span class="font-body font-normal text-clay-brown"> · Entertainment/Gaming</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L10: Family Vlogging -->
+            <article role="button" tabindex="0" data-niche="family-vlogging" data-title="It&#39;s a Boy!" data-niche-label="Family Vlogging" data-metric="[metric] views" data-image="../../uploads/family_reacting_to_gender_reveal_0f8bf89-52cd19.jpg" data-breakdown="Peak balloon-pop reaction framed for immediate emotional payoff at mobile scale." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_13.png" alt="It&#39;s a Boy! thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">It&#39;s a Boy!</span><span class="font-body font-normal text-clay-brown"> · Family Vlogging</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L11: Motivational -->
+            <article role="button" tabindex="0" data-niche="motivational" data-title="Escape the Matrix" data-niche-label="Motivational" data-metric="[metric] CTR" data-image="../../uploads/man_walking_in_corridor_818e848d-7a71a9.jpg" data-breakdown="Architectural corridor leading lines and cool-to-warm contrast for stark visual tension." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_14.png" alt="Escape the Matrix thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Escape the Matrix</span><span class="font-body font-normal text-clay-brown"> · Motivational</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L12: Entertainment/Gaming -->
+            <article role="button" tabindex="0" data-niche="entertainment-gaming" data-title="Street Takeover" data-niche-label="Entertainment/Gaming" data-metric="[metric] CTR" data-image="../../uploads/man_pointing_at_suburban_explosion_6ba3a-aafc5f.jpg" data-breakdown="Pointing gesture anchored against explosive suburban chaos for immediate curiosity." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_15.png" alt="Street Takeover thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Street Takeover</span><span class="font-body font-normal text-clay-brown"> · Entertainment/Gaming</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- L13: Entertainment/Gaming -->
+            <article role="button" tabindex="0" data-niche="entertainment-gaming" data-title="Our Car Collection" data-niche-label="Entertainment/Gaming" data-metric="[metric] views" data-image="../../uploads/men_showcasing_luxury_car_collec-_a25c52-297049.jpg" data-breakdown="Symmetrical mansion driveway lineup highlighting multiple luxury vehicles in one glance." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_16.png" alt="Our Car Collection thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Our Car Collection</span><span class="font-body font-normal text-clay-brown"> · Entertainment/Gaming</span>
+                </h3>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- Right Masonry Column (Staggered downward offset on desktop) -->
+          <div class="flex flex-col gap-xl md:pt-2xl">
+
+            <!-- R1: Cooking -->
+            <article role="button" tabindex="0" data-niche="cooking" data-title="Dhaba Style Karahi" data-niche-label="Cooking" data-metric="[metric] CTR" data-image="../../uploads/designing_pakistani_chicken_kara-_969d82-86cd4d.jpg" data-breakdown="Sizzling wok flames and vibrant spice contrast crafted for traditional recipe feeds." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_17.png" alt="Dhaba Style Karahi thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Dhaba Style Karahi</span><span class="font-body font-normal text-clay-brown"> · Cooking</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R2: Tech -->
+            <article role="button" tabindex="0" data-niche="tech" data-title="Robotic Camera Rig" data-niche-label="Tech" data-metric="[metric] CTR" data-image="../../uploads/man_pointing_at_camera_robot_8d73d15c-8c3a43.jpg" data-breakdown="Clean studio lighting isolating the robotic arm silhouette for instant tech curiosity." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_18.png" alt="Robotic Camera Rig thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Robotic Camera Rig</span><span class="font-body font-normal text-clay-brown"> · Tech</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R3: Family Vlogging -->
+            <article role="button" tabindex="0" data-niche="family-vlogging" data-title="Team Boy Won!" data-niche-label="Family Vlogging" data-metric="[metric] views" data-image="../../uploads/family_celebrating_gender_reveal-_e1bd69-87f948.jpg" data-breakdown="Pink-and-blue split contrast framing the celebration moment for family vlog audiences." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_19.png" alt="Team Boy Won! thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Team Boy Won!</span><span class="font-body font-normal text-clay-brown"> · Family Vlogging</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R4: Entertainment/Gaming -->
+            <article role="button" tabindex="0" data-niche="entertainment-gaming" data-title="$250,000 Controller Challenge" data-niche-label="Entertainment/Gaming" data-metric="[metric] CTR" data-image="../../uploads/man_standing_near_giant_controller_c89d8-e41cc1.jpg" data-breakdown="Oversized controller prop scale contrast built to stop the scroll in gaming feeds." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_20.png" alt="$250,000 Controller Challenge thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">$250,000 Controller Challenge</span><span class="font-body font-normal text-clay-brown"> · Entertainment/Gaming</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R5: Motivational -->
+            <article role="button" tabindex="0" data-niche="motivational" data-title="Time Is Running Out" data-niche-label="Motivational" data-metric="[metric] CTR" data-image="../../uploads/man_holding_oversized_mechanical-_fe1700-428de6.jpg" data-breakdown="Oversized mechanical timepiece focal point creating urgency at 168px mobile scale." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_21.png" alt="Time Is Running Out thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Time Is Running Out</span><span class="font-body font-normal text-clay-brown"> · Motivational</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R6: Entertainment/Gaming -->
+            <article role="button" tabindex="0" data-niche="entertainment-gaming" data-title="He Bought WHAT?!" data-niche-label="Entertainment/Gaming" data-metric="[metric] views" data-image="../../uploads/men_pointing_at_luxury_car_90ca2b45-e5552b.jpg" data-breakdown="Dual-reaction framing anchored on the gold Rolls-Royce for immediate click curiosity." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_22.png" alt="He Bought WHAT?! thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">He Bought WHAT?!</span><span class="font-body font-normal text-clay-brown"> · Entertainment/Gaming</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R7: Cooking -->
+            <article role="button" tabindex="0" data-niche="cooking" data-title="The Ultimate Burger!" data-niche-label="Cooking" data-metric="[metric] CTR" data-image="../../uploads/person_with_small_burger_thumbnail_63311-760a91.jpg" data-breakdown="Playful scale contrast and crisp subject expression built for food-challenge clicks." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_23.png" alt="The Ultimate Burger! thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">The Ultimate Burger!</span><span class="font-body font-normal text-clay-brown"> · Cooking</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R8: Motivational -->
+            <article role="button" tabindex="0" data-niche="motivational" data-title="Build a Business Empire" data-niche-label="Motivational" data-metric="[metric] CTR" data-image="../../uploads/man_standing_in_boardroom_ae1df0a9-4a11c2.jpg" data-breakdown="Commanding boardroom posture with high-contrast skyline backdrop." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_24.png" alt="Build a Business Empire thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Build a Business Empire</span><span class="font-body font-normal text-clay-brown"> · Motivational</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R9: Family Vlogging -->
+            <article role="button" tabindex="0" data-niche="family-vlogging" data-title="What a Challenge!" data-niche-label="Family Vlogging" data-metric="[metric] views" data-image="../../uploads/man_drinking_from_baby_bottle_a989618a-1ed40b.jpg" data-breakdown="Comedic prop framing and expressive close-up designed for family challenge vlogs." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_25.png" alt="What a Challenge! thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">What a Challenge!</span><span class="font-body font-normal text-clay-brown"> · Family Vlogging</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R10: Tech -->
+            <article role="button" tabindex="0" data-niche="tech" data-title="Everything I Own" data-niche-label="Tech" data-metric="[metric] CTR" data-image="../../uploads/man_viewing_overhead_photography-_393267-bc8578.jpg" data-breakdown="Precision overhead gadget flatlay arranged for clean visual density and gear-tour appeal." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_26.png" alt="Everything I Own thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Everything I Own</span><span class="font-body font-normal text-clay-brown"> · Tech</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R11: Entertainment/Gaming -->
+            <article role="button" tabindex="0" data-niche="entertainment-gaming" data-title="Behind the Scenes" data-niche-label="Entertainment/Gaming" data-metric="[metric] views" data-image="../../uploads/man_gesturing_toward_production_-_52e362-38a48f.jpg" data-breakdown="Open-frame warehouse gesture inviting viewers inside the production setup." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_27.png" alt="Behind the Scenes thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Behind the Scenes</span><span class="font-body font-normal text-clay-brown"> · Entertainment/Gaming</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R12: Motivational -->
+            <article role="button" tabindex="0" data-niche="motivational" data-title="Change Your Mindset" data-niche-label="Motivational" data-metric="[metric] CTR" data-image="../../uploads/man_posing_for_portrait_7ecff3fd-584aaf.jpg" data-breakdown="Direct eye-contact portrait with clean studio separation for personal-growth essays." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_28.png" alt="Change Your Mindset thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Change Your Mindset</span><span class="font-body font-normal text-clay-brown"> · Motivational</span>
+                </h3>
+              </div>
+            </article>
+
+            <!-- R13: Entertainment/Gaming -->
+            <article role="button" tabindex="0" data-niche="entertainment-gaming" data-title="Our New HQ" data-niche-label="Entertainment/Gaming" data-metric="[metric] views" data-image="../../uploads/man_presenting_production_headqu-_827163-0c896f.jpg" data-breakdown="Exterior HQ reveal framing the building facade and presenter side by side." data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="portfolio-card reveal-card is-visible group cursor-pointer rounded-md bg-soft-coral-tint border border-hairline-warm overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+              <div class="aspect-video w-full overflow-hidden skeleton-shimmer">
+                <img src="images/image_29.png" alt="Our New HQ thumbnail" class="w-full h-full object-cover transition-[filter] duration-hover-lift ease-hover-lift group-hover:brightness-95">
+              </div>
+              <div class="p-lg flex flex-col gap-xs">
+                <h3 class="font-title text-title-md text-ink-warm text-balance" data-design-text-token="title-md">
+                  <span class="font-semibold">Our New HQ</span><span class="font-body font-normal text-clay-brown"> · Entertainment/Gaming</span>
+                </h3>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section (Static 2-Column Editorial Layout) -->
+      <section id="craft" class="max-w-[1200px] mx-auto px-lg md:px-xl py-2xl md:py-section border-t border-hairline-warm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
+
+          <!-- Left Column: Rounded-Frame Avatar + Rotated Caption (5 cols) -->
+          <div class="lg:col-span-5 flex flex-col items-start gap-md">
+            <div class="relative w-full max-w-[360px] aspect-[4/5] rounded-3xl overflow-hidden border border-hairline-warm bg-soft-coral-tint shrink-0">
+              <img src="images/image_30.png" alt="Portrait of the thumbnail designer in a warm studio" class="w-full h-full object-cover object-center">
+            </div>
+            <div class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-soft-coral-tint border border-hairline-warm -rotate-2 origin-left shrink-0">
+              <span class="w-2 h-2 rounded-full bg-signal-coral shrink-0" aria-hidden="true"></span>
+              <span class="font-label text-label-sm text-clay-brown whitespace-nowrap" data-design-text-token="label-sm">
+                Welcome to my portfolio
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Column: Headline, Flowing Bio Copy (7 cols) -->
+          <div class="lg:col-span-7 flex flex-col gap-md">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-ink-warm text-balance" data-design-text-token="headline-lg">
+              Hi, I&#39;m [Your Name]
+            </h2>
+            <p class="font-body text-body-lg text-clay-brown max-w-prose text-pretty" data-design-text-token="body-lg">
+              I design high-CTR YouTube thumbnails built to stop the scroll in crowded browse feeds. Working primarily across Gaming, Cooking, Comedy, Tech, and Vlogging channels, I combine Adobe Photoshop compositing and relighting, Blender 3D props, and Figma feed-scale checks to build concepts ready for YouTube Test &amp; Compare. Across [metric] uploads, every frame pairs clear visual hierarchy with intentional subject expression so your title and image work together as one hook without sacrificing your channel&#39;s identity.
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Closing CTA Section: Plain Page Background with Instagram DM as the ONLY CTA -->
+      <section id="closing-cta" class="max-w-[1200px] mx-auto w-full px-lg md:px-xl py-2xl md:py-section border-t border-hairline-warm">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-xl">
+          <div class="flex flex-col gap-sm">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-ink-warm text-balance" data-design-text-token="headline-lg">
+              Ready to boost your CTR?
+            </h2>
+            <p class="font-body text-body-lg text-clay-brown text-pretty" data-design-text-token="body-lg">
+              Send your channel link and upcoming video topic on Instagram.
+            </p>
+          </div>
+
+          <!-- COMPONENT: button-with-icon -->
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-full bg-signal-coral text-ink-warm font-label text-label-lg transition-transform duration-hover-lift ease-hover-lift hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral focus-visible:ring-offset-2 active:translate-y-0 shrink-0">
+            <span data-design-text-token="label-lg">DM on Instagram</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Footer: Single Row (Name/Logomark Left, Back to Top + Instagram Icon Right) -->
+    <footer class="border-t border-hairline-warm">
+      <div class="max-w-[1200px] mx-auto w-full px-lg md:px-xl py-lg flex items-center justify-between gap-md">
+        <!-- Left: Name / Logomark -->
+        <a href="#hero-section" class="inline-flex items-center gap-sm min-h-[44px] text-ink-warm font-label text-title-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral rounded-full">
+          <span class="w-2.5 h-2.5 rounded-full bg-signal-coral shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="title-md">[Your Name]</span>
+        </a>
+
+        <!-- Right: Back to Top + Instagram Icon-Only Link -->
+        <div class="flex items-center gap-md">
+          <a href="#hero-section" class="inline-flex items-center min-h-[44px] px-sm font-label text-label-lg text-clay-brown hover:text-ink-warm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral rounded-full" data-design-text-token="label-lg">
+            <span>Back to Top</span>
+          </a>
+
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-full border border-hairline-warm text-ink-warm hover:border-signal-coral hover:bg-soft-coral-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Portfolio Lightbox Modal -->
+  <div id="portfolio-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-md md:p-xl bg-ink-warm/70">
+    <div class="w-full max-w-3xl rounded-md bg-warm-paper border border-hairline-warm overflow-hidden">
+      <div class="flex items-center justify-between gap-md px-lg py-md border-b border-hairline-warm">
+        <div class="flex items-center gap-sm">
+          <span id="modal-niche" class="inline-flex items-center px-md py-xs rounded-full bg-soft-coral-tint border border-hairline-warm text-clay-brown font-label text-label-sm" data-design-text-token="label-sm">Niche</span>
+          <span id="modal-metric" class="inline-flex items-center px-md py-xs rounded-full bg-spark-yellow text-ink-warm font-label text-label-sm tabular-nums" data-design-text-token="label-sm">[metric] CTR</span>
+        </div>
+        <button id="modal-close" type="button" aria-label="Close thumbnail preview" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-full bg-soft-coral-tint border border-hairline-warm text-ink-warm transition-colors duration-hover-lift hover:border-signal-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div class="aspect-video w-full bg-soft-coral-tint">
+        <img id="modal-image" src alt class="w-full h-full object-cover">
+      </div>
+      <div class="p-lg md:p-xl flex flex-col gap-md">
+        <div class="flex flex-col gap-sm">
+          <h3 id="modal-title" class="font-headline text-headline-md text-ink-warm" data-design-text-token="headline-md">Thumbnail Title</h3>
+          <p id="modal-breakdown" class="font-body text-body-md text-clay-brown text-pretty" data-design-text-token="body-md">Packaging breakdown</p>
+        </div>
+        <div class="pt-xs">
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-sm rounded-full bg-signal-coral text-ink-warm font-label text-label-lg transition-transform duration-hover-lift ease-hover-lift hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral focus-visible:ring-offset-2 active:translate-y-0">
+            <span data-design-text-token="label-lg">DM on Instagram</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Subtle border-bottom on nav once scrolled past hero
+      var mainNav = document.getElementById('main-nav');
+      var heroSection = document.getElementById('hero-section');
+      if (mainNav && heroSection && 'IntersectionObserver' in window) {
+        var navObserver = new IntersectionObserver(function (entries) {
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].isIntersecting) {
+              mainNav.classList.remove('border-hairline-warm');
+              mainNav.classList.add('border-transparent');
+            } else {
+              mainNav.classList.remove('border-transparent');
+              mainNav.classList.add('border-hairline-warm');
+            }
+          }
+        }, { rootMargin: '-72px 0px 0px 0px', threshold: 0 });
+        navObserver.observe(heroSection);
+      }
+
+      // Mobile hamburger menu toggle
+      var menuToggle = document.getElementById('mobile-menu-toggle');
+      var menuDrawer = document.getElementById('mobile-nav-drawer');
+      var menuIcon = document.getElementById('mobile-menu-icon');
+
+      if (menuToggle && menuDrawer) {
+        menuToggle.addEventListener('click', function () {
+          var isOpen = !menuDrawer.hasAttribute('hidden');
+          if (isOpen) {
+            menuDrawer.setAttribute('hidden', '');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            if (menuIcon) menuIcon.textContent = 'menu';
+          } else {
+            menuDrawer.removeAttribute('hidden');
+            menuToggle.setAttribute('aria-expanded', 'true');
+            if (menuIcon) menuIcon.textContent = 'close';
+          }
+        });
+
+        var navLinks = menuDrawer.querySelectorAll('.mobile-nav-link');
+        for (var i = 0; i < navLinks.length; i++) {
+          navLinks[i].addEventListener('click', function () {
+            menuDrawer.setAttribute('hidden', '');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            if (menuIcon) menuIcon.textContent = 'menu';
+          });
+        }
+      }
+
+      // Niche tag filtering
+      var chips = document.querySelectorAll('.niche-chip');
+      var cards = document.querySelectorAll('.portfolio-card');
+
+      function setActiveChip(activeBtn) {
+        for (var i = 0; i < chips.length; i++) {
+          var btn = chips[i];
+          var isSelected = btn === activeBtn;
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            btn.className = 'niche-chip shrink-0 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-spark-yellow text-ink-warm font-label text-label-sm border border-spark-yellow transition-colors duration-hover-lift ease-hover-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral';
+          } else {
+            btn.className = 'niche-chip shrink-0 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-soft-coral-tint text-clay-brown font-label text-label-sm border border-hairline-warm transition-colors duration-hover-lift ease-hover-lift hover:border-signal-coral hover:text-ink-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-coral';
+          }
+        }
+      }
+
+      for (var c = 0; c < chips.length; c++) {
+        chips[c].addEventListener('click', function () {
+          var filter = this.getAttribute('data-filter');
+          setActiveChip(this);
+          for (var j = 0; j < cards.length; j++) {
+            var card = cards[j];
+            var niche = card.getAttribute('data-niche');
+            if (filter === 'all' || niche === filter) {
+              card.removeAttribute('hidden');
+            } else {
+              card.setAttribute('hidden', '');
+            }
+          }
+        });
+      }
+
+      // Portfolio Lightbox Modal
+      var modal = document.getElementById('portfolio-modal');
+      var modalClose = document.getElementById('modal-close');
+      var modalTitle = document.getElementById('modal-title');
+      var modalNiche = document.getElementById('modal-niche');
+      var modalMetric = document.getElementById('modal-metric');
+      var modalImage = document.getElementById('modal-image');
+      var modalBreakdown = document.getElementById('modal-breakdown');
+
+      function openModal(card) {
+        if (!modal) return;
+        modalTitle.textContent = card.getAttribute('data-title') || '';
+        modalNiche.textContent = card.getAttribute('data-niche-label') || '';
+        modalMetric.textContent = card.getAttribute('data-metric') || '';
+        modalImage.src = card.getAttribute('data-image') || '';
+        modalImage.alt = card.getAttribute('data-title') || '';
+        modalBreakdown.textContent = card.getAttribute('data-breakdown') || '';
+        modal.removeAttribute('hidden');
+        if (modalClose) modalClose.focus();
+      }
+
+      function closeModal() {
+        if (modal) modal.setAttribute('hidden', '');
+      }
+
+      for (var k = 0; k < cards.length; k++) {
+        cards[k].addEventListener('click', function () {
+          openModal(this);
+        });
+        cards[k].addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openModal(this);
+          }
+        });
+      }
+
+      if (modalClose) {
+        modalClose.addEventListener('click', closeModal);
+      }
+      if (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeModal();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal && !modal.hasAttribute('hidden')) {
+          closeModal();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
